@@ -4,6 +4,7 @@ import { Footer } from '../../components/layout/Footer'
 import { Navbar } from '../../components/layout/Navbar'
 import { Button } from '../../components/ui/Button'
 import { Input } from '../../components/ui/Input'
+import { updateMockData } from '../../mocks/mockStore'
 
 type CustomerProfile = { fullName: string; email: string; phone: string; birthday: string; avatarName: string }
 
@@ -39,6 +40,7 @@ export function Profile() {
     const storedUser = localStorage.getItem('provenue_user')
     const user = storedUser ? JSON.parse(storedUser) : { id: 'u1', role: 'CUSTOMER' }
     localStorage.setItem('provenue_user', JSON.stringify({ ...user, ...profile }))
+    updateMockData((data) => ({ ...data, users: data.users.map((item) => item.id === user.id ? { ...item, ...profile } : item) }))
     setSaved(true)
   }
 

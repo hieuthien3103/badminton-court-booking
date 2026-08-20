@@ -1,17 +1,21 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { OwnerLayout } from './OwnerLayout'
-
-const bookings = [
-  { code: 'PV-240820-018', customer: 'Nguyễn Minh Anh', court: 'Sân 01', time: '18:00 - 19:00', phone: '090 123 4567', checkedIn: false },
-  { code: 'PV-240820-019', customer: 'Trần Quốc Bảo', court: 'Sân 03', time: '19:00 - 20:00', phone: '091 234 5678', checkedIn: false },
-  { code: 'PV-240820-020', customer: 'Lê Hoàng Nam', court: 'Sân 02', time: '20:00 - 21:00', phone: '098 345 6789', checkedIn: true },
-]
+import { getMockData, subscribeToMockData, updateMockData } from '../../mocks/mockStore'
 
 export function CheckIn() {
   const [query, setQuery] = useState('')
-  const [checkedIn, setCheckedIn] = useState(bookings.filter((booking) => booking.checkedIn).map((booking) => booking.code))
+  const [data, setData] = useState(getMockData)
+  const bookings = data.checkIns
+  const checkedIn = bookings.filter((booking) => booking.checkedIn).map((booking) => booking.code)
   const normalizedQuery = query.trim().toLocaleLowerCase('vi-VN')
   const visibleBookings = bookings.filter((booking) => `${booking.customer} ${booking.phone}`.toLocaleLowerCase('vi-VN').includes(normalizedQuery))
+
+  useEffect(() => subscribeToMockData(() => setData(getMockData())), [])
+
+  function confirmCheckIn(code: string) {
+    updateMockData((current) => ({ ...current, checkIns: current.checkIns.map((booking) => booking.code === code ? { ...booking, checkedIn: true } : booking) }))
+    setData(getMockData())
+  }
 
   return (
     <OwnerLayout>
@@ -35,7 +39,7 @@ export function CheckIn() {
         <div className="divide-y divide-slate-100">
           {visibleBookings.map((booking) => {
             const isCheckedIn = checkedIn.includes(booking.code)
-            return <div key={booking.code} className="flex flex-wrap items-center justify-between gap-4 p-5"><div><p className="font-bold text-slate-900">{booking.customer}</p><p className="mt-1 text-sm text-slate-500">{booking.phone} · {booking.code}</p><p className="mt-1 text-sm font-semibold text-slate-700">{booking.court} · {booking.time}</p></div>{isCheckedIn ? <span className="rounded-lg bg-primary-50 px-4 py-2.5 text-sm font-bold text-primary-700">✓ Đã check-in</span> : <button type="button" onClick={() => setCheckedIn((current) => [...current, booking.code])} className="rounded-lg bg-primary-600 px-4 py-2.5 text-sm font-bold text-white hover:bg-primary-700">Xác nhận check-in</button>}</div>
+            return <div key={booking.code} className="flex flex-wrap items-center justify-between gap-4 p-5"><div><p className="font-bold text-slate-900">{booking.customer}</p><p className="mt-1 text-sm text-slate-500">{booking.phone} · {booking.code}</p><p className="mt-1 text-sm font-semibold text-slate-700">{booking.court} · {booking.time}</p></div>{isCheckedIn ? <span className="rounded-lg bg-primary-50 px-4 py-2.5 text-sm font-bold text-primary-700">✓ Đã check-in</span> : <button type="button" onClick={() => confirmCheckIn(booking.code)} className="rounded-lg bg-primary-600 px-4 py-2.5 text-sm font-bold text-white hover:bg-primary-700">Xác nhận check-in</button>}</div>
           })}
           {visibleBookings.length === 0 && <p className="p-8 text-center text-sm text-slate-500">Không tìm thấy khách theo tên hoặc số điện thoại này.</p>}
         </div>

@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { GoogleLocationPicker } from '../../components/ui/GoogleLocationPicker'
 import { OwnerLayout } from './OwnerLayout'
 import { sports } from '../../config/sports'
+import { updateMockData } from '../../mocks/mockStore'
 
 export function PostManagement() {
   const [published, setPublished] = useState(false)
@@ -10,6 +11,8 @@ export function PostManagement() {
 
   function submitPost(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
+    const formData = new FormData(event.currentTarget)
+    updateMockData((data) => ({ ...data, posts: [{ id: `post-${Date.now()}`, title: String(formData.get('title') ?? 'Bài viết mới'), venue: String(formData.get('venue') ?? 'Sân của tôi'), status: 'DRAFT', createdAt: 'vừa xong' }, ...data.posts] }))
     setPublished(true)
   }
 
@@ -24,9 +27,9 @@ export function PostManagement() {
         <form onSubmit={submitPost} className="rounded-xl border border-slate-200 bg-white p-5 shadow-soft sm:p-6">
           <h2 className="font-extrabold text-slate-900">Tạo bài viết mới</h2>
           {published && <p className="mt-4 rounded-lg bg-primary-50 px-4 py-3 text-sm font-semibold text-primary-700">Bài viết đã được lưu vào bản nháp.</p>}
-          <label className="mt-5 block text-sm font-semibold text-slate-700">Tiêu đề<input required className="mt-2 h-11 w-full rounded-lg border border-slate-200 px-3 font-normal outline-none focus:border-primary-500" placeholder="Ví dụ: Ưu đãi đặt sân cuối tuần" /></label>
+          <label className="mt-5 block text-sm font-semibold text-slate-700">Tiêu đề<input name="title" required className="mt-2 h-11 w-full rounded-lg border border-slate-200 px-3 font-normal outline-none focus:border-primary-500" placeholder="Ví dụ: Ưu đãi đặt sân cuối tuần" /></label>
           <div className="mt-4 grid gap-4 sm:grid-cols-2">
-            <label className="text-sm font-semibold text-slate-700">Tên sân<input required className="mt-2 h-11 w-full rounded-lg border border-slate-200 px-3 font-normal outline-none focus:border-primary-500" placeholder="Sân cầu lông Thành Công" /></label>
+            <label className="text-sm font-semibold text-slate-700">Tên sân<input name="venue" required className="mt-2 h-11 w-full rounded-lg border border-slate-200 px-3 font-normal outline-none focus:border-primary-500" placeholder="Sân cầu lông Thành Công" /></label>
             <label className="text-sm font-semibold text-slate-700">Môn thể thao<select required defaultValue="" className="mt-2 h-11 w-full rounded-lg border border-slate-200 bg-white px-3 font-normal outline-none focus:border-primary-500"><option value="" disabled>Chọn môn thể thao</option>{sports.map((sport) => <option key={sport.id} value={sport.id}>{sport.icon} {sport.name}</option>)}</select></label>
             <GoogleLocationPicker value={location} onChange={setLocation} />
             <label className="text-sm font-semibold text-slate-700">Giờ hoạt động<input required className="mt-2 h-11 w-full rounded-lg border border-slate-200 px-3 font-normal outline-none focus:border-primary-500" placeholder="06:00 - 23:00" /></label>

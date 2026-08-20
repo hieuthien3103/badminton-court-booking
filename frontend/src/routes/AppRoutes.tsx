@@ -11,6 +11,9 @@ import { VenueManagement } from '../pages/owner/VenueManagement'
 import { PostManagement } from '../pages/owner/PostManagement'
 import { CheckIn } from '../pages/owner/CheckIn'
 import { Profile } from '../pages/customer/Profile'
+import { Dashboard as AdminDashboard } from '../pages/admin/Dashboard'
+import { UserManagement } from '../pages/admin/UserManagement'
+import { VenueApproval } from '../pages/admin/VenueApproval'
 
 export function AppRoutes() {
   return (
@@ -23,6 +26,12 @@ export function AppRoutes() {
       <Route path="/about" element={<About />} />
       <Route path="/contact" element={<Contact />} />
       <Route path="/profile" element={<Profile />} />
+      <Route path="/admin" element={<AdminDashboard />} />
+      <Route path="/admin/users" element={<UserManagement />} />
+      <Route path="/admin/venues" element={<VenueApproval />} />
+      <Route path="/admin/reports" element={<AdminDashboard />} />
+      <Route path="/admin/reviews" element={<AdminDashboard />} />
+      <Route path="/admin/settings" element={<AdminDashboard />} />
       <Route path="/owner" element={<Dashboard />} />
       <Route path="/owner/venues" element={<VenueManagement />} />
       <Route path="/owner/posts" element={<PostManagement />} />

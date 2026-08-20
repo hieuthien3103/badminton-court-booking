@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { Input } from '../../components/ui/Input'
 import { Button } from '../../components/ui/Button'
 import { users } from '../../mocks/users'
+import { updateMockData } from '../../mocks/mockStore'
 
 export function Login() {
   const navigate = useNavigate()
@@ -19,7 +20,8 @@ export function Login() {
       return
     }
     localStorage.setItem('provenue_user', JSON.stringify(user))
-    navigate(user.role === 'OWNER' ? '/owner' : '/')
+    updateMockData((data) => data.users.some((item) => item.id === user.id) ? data : { ...data, users: [...data.users, user] })
+    navigate(user.role === 'OWNER' ? '/owner' : user.role === 'ADMIN' ? '/admin' : '/')
   }
 
   function fillDemoAccount(accountEmail: string) {
