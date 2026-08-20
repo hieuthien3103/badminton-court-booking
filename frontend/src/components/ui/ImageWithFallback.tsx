@@ -5,14 +5,15 @@ type ImageWithFallbackProps = ComponentProps<'img'> & {
 }
 
 export function ImageWithFallback({ fallbackSrc, src, onError, ...props }: ImageWithFallbackProps) {
-  const [imageSrc, setImageSrc] = useState(src)
+  const fallbackImage = fallbackSrc ?? '/images/sports-court.svg'
+  const [imageSrc, setImageSrc] = useState(src ?? fallbackImage)
 
   return (
     <img
       {...props}
       src={imageSrc}
       onError={(event) => {
-        if (fallbackSrc && imageSrc !== fallbackSrc) setImageSrc(fallbackSrc)
+        if (imageSrc !== fallbackImage) setImageSrc(fallbackImage)
         onError?.(event)
       }}
     />

@@ -18,10 +18,10 @@ export function VenueCard({ venue, distanceKm }: { venue: Venue; distanceKm?: nu
             ★ {venue.rating} <span className="ml-1 font-medium text-slate-500">({venue.reviewCount})</span>
           </span>
         </div>
-        <div className="p-4.5">
-          <div className="flex items-start justify-between gap-2">
-            <h3 className="font-bold text-slate-900 line-clamp-1">{venue.name}</h3>
-            <Badge variant="success">{sport?.icon} {sport?.name ?? 'Sẵn sân'}</Badge>
+        <div className="p-4">
+          <div className="flex flex-wrap items-start justify-between gap-2">
+            <h3 className="min-w-0 flex-1 font-bold text-slate-900 line-clamp-2">{venue.name}</h3>
+            <span className="shrink-0"><Badge variant="success">{sport?.icon} {sport?.name ?? 'Sẵn sân'}</Badge></span>
           </div>
           <div className="mt-2 flex items-center justify-between gap-2 text-sm text-slate-500">
             <p className="line-clamp-1">⌖ {venue.address}, {venue.city}</p>

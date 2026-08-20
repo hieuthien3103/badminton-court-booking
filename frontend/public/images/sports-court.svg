@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 700" role="img" aria-labelledby="title desc">
+  <title id="title">Sân thể thao trong nhà</title>
+  <desc id="desc">Hình minh họa sân thể thao màu xanh lá</desc>
+  <rect width="1200" height="700" fill="#dff5eb"/>
+  <rect x="80" y="80" width="1040" height="540" rx="28" fill="#0a7958"/>
+  <path d="M600 80v540M80 350h1040M80 180h1040M80 520h1040" fill="none" stroke="#b9ead6" stroke-width="8" opacity=".9"/>
+  <circle cx="600" cy="350" r="92" fill="none" stroke="#b9ead6" stroke-width="8"/>
+  <path d="M380 80v540M820 80v540" fill="none" stroke="#b9ead6" stroke-width="8" opacity=".9"/>
+  <path d="M545 190h110M545 510h110" stroke="#fff" stroke-width="8" stroke-linecap="round"/>
+  <circle cx="600" cy="350" r="18" fill="#fff"/>
+</svg>

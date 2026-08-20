@@ -31,7 +31,7 @@ function getDistanceKm(from: Coordinates, latitude: number, longitude: number) {
 export function Search() {
   const [searchParams] = useSearchParams()
   const [selectedSport, setSelectedSport] = useState(searchParams.get('sport') ?? 'all')
-  const [keyword, setKeyword] = useState('')
+  const [keyword, setKeyword] = useState(searchParams.get('keyword') ?? '')
   const [minPrice, setMinPrice] = useState('')
   const [maxPrice, setMaxPrice] = useState('')
   const [maxDistance, setMaxDistance] = useState(25)
