@@ -15,7 +15,7 @@ export function VenueCard({ venue, distanceKm }: { venue: Venue; distanceKm?: nu
           <ImageWithFallback src={venue.images[0]} fallbackSrc={venue.images[1]} alt={venue.name} className="h-full w-full object-cover transition duration-500 group-hover:scale-105" />
           <div className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-slate-950/40 to-transparent" />
           <span className="absolute left-3 top-3 inline-flex items-center rounded-md bg-white/95 px-2.5 py-1 text-xs font-bold text-amber-600 shadow-sm">
-            ★ {venue.rating} <span className="ml-1 font-medium text-slate-500">({venue.reviewCount})</span>
+            {venue.rating.toFixed(1)} / 5 <span className="ml-1 font-medium text-slate-500">({venue.reviewCount})</span>
           </span>
         </div>
         <div className="p-4">
@@ -24,7 +24,7 @@ export function VenueCard({ venue, distanceKm }: { venue: Venue; distanceKm?: nu
             <span className="shrink-0"><Badge variant="success">{sport?.icon} {sport?.name ?? 'Sẵn sân'}</Badge></span>
           </div>
           <div className="mt-2 flex items-center justify-between gap-2 text-sm text-slate-500">
-            <p className="line-clamp-1">⌖ {venue.address}, {venue.city}</p>
+            <p className="line-clamp-1">{venue.address}, {venue.city}</p>
             {distanceKm !== undefined && <span className="shrink-0 text-xs font-semibold text-primary-700">{distanceKm.toFixed(1)} km</span>}
           </div>
           <div className="mt-4 flex items-end justify-between border-t border-slate-100 pt-3">

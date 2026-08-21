@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { Navbar } from '../../components/layout/Navbar'
 import { Footer } from '../../components/layout/Footer'
@@ -7,6 +7,7 @@ import { venues } from '../../mocks/venues'
 import { Input } from '../../components/ui/Input'
 import { Button } from '../../components/ui/Button'
 import { sports } from '../../config/sports'
+import { GoogleLocationPicker } from '../../components/ui/GoogleLocationPicker'
 
 type Coordinates = { latitude: number; longitude: number; label: string }
 type SortOption = 'nearest' | 'rating' | 'price-low' | 'price-high'
@@ -39,6 +40,10 @@ export function Search() {
   const [location, setLocation] = useState<Coordinates>(defaultLocation)
   const [isLocating, setIsLocating] = useState(false)
   const [locationError, setLocationError] = useState('')
+  const [mapLocation, setMapLocation] = useState({ address: defaultLocation.label, latitude: defaultLocation.latitude, longitude: defaultLocation.longitude })
+  const [selectedDate, setSelectedDate] = useState('')
+  const [currentPage, setCurrentPage] = useState(1)
+  const pageSize = 6
 
   const venuesWithDistance = useMemo(() => {
     const minimum = Number(minPrice) || 0
@@ -62,6 +67,13 @@ export function Search() {
       })
   }, [keyword, location, maxDistance, maxPrice, minPrice, selectedSport, sortBy])
 
+  useEffect(() => {
+    setCurrentPage(1)
+  }, [keyword, maxDistance, maxPrice, minPrice, selectedSport, sortBy, location])
+
+  const pageCount = Math.max(1, Math.ceil(venuesWithDistance.length / pageSize))
+  const visibleVenues = venuesWithDistance.slice((currentPage - 1) * pageSize, currentPage * pageSize)
+
   function useCurrentLocation() {
     if (!navigator.geolocation) {
       setLocationError('Trình duyệt của bạn không hỗ trợ định vị.')
@@ -72,7 +84,9 @@ export function Search() {
     setLocationError('')
     navigator.geolocation.getCurrentPosition(
       ({ coords }) => {
-        setLocation({ latitude: coords.latitude, longitude: coords.longitude, label: 'Vị trí hiện tại của bạn' })
+        const nextLocation = { address: 'Vị trí hiện tại của bạn', latitude: coords.latitude, longitude: coords.longitude }
+        setMapLocation(nextLocation)
+        setLocation({ latitude: coords.latitude, longitude: coords.longitude, label: nextLocation.address })
         setIsLocating(false)
       },
       () => {
@@ -94,8 +108,8 @@ export function Search() {
         </div>
 
         <form onSubmit={(event) => event.preventDefault()} className="mb-4 grid gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-soft md:grid-cols-[1fr_190px_auto]">
-          <Input aria-label="Địa điểm" value={keyword} onChange={(event) => setKeyword(event.target.value)} placeholder="⌖  Tên sân, khu vực hoặc thành phố" />
-          <Input aria-label="Thời gian" type="date" />
+          <Input aria-label="Tên sân hoặc khu vực" value={keyword} onChange={(event) => setKeyword(event.target.value)} placeholder="Tên sân hoặc khu vực" />
+          <Input aria-label="Ngày chơi" type="date" value={selectedDate} onChange={(event) => setSelectedDate(event.target.value)} />
           <Button className="h-[46px] px-7" type="submit">Tìm sân</Button>
         </form>
 
@@ -103,11 +117,12 @@ export function Search() {
           <section className="order-2 lg:order-1">
             <div className="mb-5 flex flex-wrap items-center justify-between gap-3"><div><p className="text-sm font-extrabold text-slate-900">Gợi ý sân gần bạn</p><p className="mt-1 text-sm text-slate-500">Tìm thấy <span className="font-bold text-slate-800">{venuesWithDistance.length} sân</span> phù hợp</p></div><span className="rounded-md bg-primary-50 px-3 py-1.5 text-xs font-bold text-primary-700">⌖ {location.label}</span></div>
             <div className="mx-auto grid max-w-4xl grid-cols-1 gap-6 md:grid-cols-2">
-              {venuesWithDistance.map(({ venue, distanceKm }) => (
+              {visibleVenues.map(({ venue, distanceKm }) => (
                 <VenueCard key={venue.id} venue={venue} distanceKm={distanceKm} />
               ))}
               {venuesWithDistance.length === 0 && <div className="col-span-full rounded-xl border border-dashed border-slate-300 bg-white px-6 py-14 text-center text-slate-500">Chưa tìm thấy sân phù hợp. Hãy nới rộng khoảng giá hoặc bán kính tìm kiếm.</div>}
             </div>
+            {venuesWithDistance.length > 0 && <nav aria-label="Phân trang danh sách sân" className="mt-8 flex items-center justify-center gap-2"><button type="button" disabled={currentPage === 1} onClick={() => setCurrentPage((page) => page - 1)} className="min-h-11 rounded-lg border border-slate-200 bg-white px-3 text-sm font-bold text-slate-600 disabled:cursor-not-allowed disabled:opacity-40">Trước</button>{Array.from({ length: pageCount }, (_, index) => index + 1).map((page) => <button key={page} type="button" aria-current={page === currentPage ? 'page' : undefined} onClick={() => setCurrentPage(page)} className={`min-h-11 min-w-11 rounded-lg border text-sm font-bold ${page === currentPage ? 'border-primary-600 bg-primary-600 text-white' : 'border-slate-200 bg-white text-slate-600 hover:border-primary-300'}`}>{page}</button>)}<button type="button" disabled={currentPage === pageCount} onClick={() => setCurrentPage((page) => page + 1)} className="min-h-11 rounded-lg border border-slate-200 bg-white px-3 text-sm font-bold text-slate-600 disabled:cursor-not-allowed disabled:opacity-40">Sau</button></nav>}
           </section>
 
           <aside className="order-1 rounded-xl border border-slate-200 bg-white p-5 shadow-soft lg:order-2 lg:sticky lg:top-24">
@@ -149,6 +164,16 @@ export function Search() {
               <div className="border-t border-slate-100 pt-5">
                 <Button type="button" variant="outline" onClick={useCurrentLocation} disabled={isLocating} className="h-[46px] w-full">{isLocating ? 'Đang xác định...' : '⌖ Dùng vị trí hiện tại'}</Button>
                 <p className={`mt-2 text-xs leading-5 ${locationError ? 'text-amber-600' : 'text-slate-500'}`}>{locationError || `Đang gợi ý sân gần ${location.label}.`}</p>
+              </div>
+              <div className="border-t border-slate-100 pt-5">
+                <details className="group">
+                  <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between text-sm font-semibold text-slate-700">Vị trí tìm sân <span className="text-xs font-bold text-primary-700 group-open:hidden">Mở bản đồ</span><span className="hidden text-xs font-bold text-primary-700 group-open:inline">Thu gọn</span></summary>
+                  <p className="mt-2 text-xs leading-5 text-slate-500">Ô phía trên tìm theo tên sân hoặc khu vực. Bản đồ dùng để thay đổi vị trí và bán kính tìm sân.</p>
+                  <div className="mt-3"><GoogleLocationPicker value={mapLocation} onChange={(nextLocation) => {
+                    setMapLocation(nextLocation)
+                    setLocation({ latitude: nextLocation.latitude, longitude: nextLocation.longitude, label: nextLocation.address || 'Vị trí đã chọn' })
+                  }} /></div>
+                </details>
               </div>
             </div>
           </aside>

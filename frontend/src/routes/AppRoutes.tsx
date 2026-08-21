@@ -26,6 +26,9 @@ export function AppRoutes() {
       <Route path="/about" element={<About />} />
       <Route path="/contact" element={<Contact />} />
       <Route path="/profile" element={<Profile />} />
+      <Route path="/customer/profile" element={<Profile />} />
+      <Route path="/customer/bookings" element={<Profile />} />
+      <Route path="/customer/settings" element={<Profile />} />
       <Route path="/admin" element={<AdminDashboard />} />
       <Route path="/admin/users" element={<UserManagement />} />
       <Route path="/admin/venues" element={<VenueApproval />} />
@@ -36,6 +39,7 @@ export function AppRoutes() {
       <Route path="/owner/venues" element={<VenueManagement />} />
       <Route path="/owner/posts" element={<PostManagement />} />
       <Route path="/owner/check-in" element={<CheckIn />} />
+      <Route path="/owner/dashboard" element={<Dashboard />} />
       <Route path="/owner/bookings" element={<Dashboard />} />
       <Route path="/owner/revenue" element={<Dashboard />} />
     </Routes>

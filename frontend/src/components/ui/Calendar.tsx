@@ -17,7 +17,9 @@ export function Calendar({ selectedDate, onSelectDate }: CalendarProps) {
         return (
           <button
             key={d.toISOString()}
+            type="button"
             onClick={() => onSelectDate(d)}
+            aria-pressed={isSelected}
             className={`flex flex-col items-center justify-center min-w-16 py-3 rounded-control border transition-colors ${
               isSelected
                 ? 'bg-primary-600 text-white border-primary-600'

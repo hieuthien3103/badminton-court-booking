@@ -98,7 +98,7 @@ export function CourtTimeGrid({ slots, courts, hours, pricePerHour, onConfirm }:
   }
 
   return (
-    <div className="bg-white rounded-card shadow-soft p-5">
+    <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-soft-md sm:p-5">
       <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
         <div>
           <h3 className="font-semibold text-slate-900">Đặt lịch theo sân — trực quan</h3>
@@ -107,7 +107,7 @@ export function CourtTimeGrid({ slots, courts, hours, pricePerHour, onConfirm }:
         <div className="flex gap-4 text-xs text-slate-500">
           {legend.map((l) => (
             <div key={l.status} className="flex items-center gap-1.5">
-              <span className={`w-3 h-3 rounded-sm border ${statusStyle[l.status]}`} />
+              <span className={`h-3 w-3 rounded-sm border ${statusStyle[l.status]}`} aria-hidden="true" />
               {l.label}
             </div>
           ))}
@@ -156,7 +156,9 @@ export function CourtTimeGrid({ slots, courts, hours, pricePerHour, onConfirm }:
                       <button
                         onClick={() => toggleSlot(slot)}
                         disabled={slot.status !== 'available'}
-                        className={`w-full h-9 rounded-md border text-xs font-medium transition-colors
+                        aria-label={`${court.name}, ${h}, ${slot.status === 'available' ? 'còn trống' : slot.status === 'booked' ? 'đã đặt' : slot.status === 'locked' ? 'đã khóa' : 'sự kiện'}`}
+                        aria-pressed={isSelected}
+                        className={`h-10 w-full rounded-md border text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-400 focus-visible:ring-offset-1
                           ${isSelected ? 'bg-primary-600 border-primary-600 text-white' : statusStyle[slot.status]}
                         `}
                       />
@@ -170,7 +172,7 @@ export function CourtTimeGrid({ slots, courts, hours, pricePerHour, onConfirm }:
       </div>
 
       {selectedCount > 0 && (
-        <div className="flex items-center justify-between mt-5 pt-4 border-t border-slate-100">
+        <div className="sticky bottom-2 z-10 mt-5 flex items-center justify-between gap-4 rounded-xl border border-slate-200 bg-white/95 pt-4 backdrop-blur sm:static sm:border-0 sm:border-t sm:pt-4">
           <div>
             <p className="text-sm text-slate-500">Đã chọn {selectedCount} khung giờ</p>
             <p className="text-lg font-semibold text-primary-700">
