@@ -1,0 +1,314 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ============ ENUMS ============
+
+enum UserRole {
+  CUSTOMER
+  OWNER
+  ADMIN
+}
+
+enum UserStatus {
+  ACTIVE
+  INACTIVE
+  BANNED
+  PENDING_VERIFICATION
+}
+
+enum VenueStatus {
+  DRAFT
+  PENDING
+  APPROVED
+  REJECTED
+  INACTIVE
+}
+
+enum CourtStatus {
+  ACTIVE
+  MAINTENANCE
+  INACTIVE
+}
+
+enum BookingStatus {
+  PENDING
+  CONFIRMED
+  CHECKED_IN
+  COMPLETED
+  CANCELLED
+  REJECTED
+}
+
+enum PaymentMethod {
+  COD
+  VNPAY
+  MOMO
+  STRIPE
+}
+
+enum PaymentStatus {
+  PENDING
+  PAID
+  FAILED
+  REFUNDED
+}
+
+enum OwnerApplicationStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+// ============ USERS ============
+
+model User {
+  id            String     @id @default(uuid())
+  email         String     @unique
+  passwordHash  String     @map("password_hash")
+  fullName      String     @map("full_name")
+  phone         String?    @unique
+  avatarUrl     String?    @map("avatar_url")
+  role          UserRole   @default(CUSTOMER)
+  status        UserStatus @default(ACTIVE)
+  createdAt     DateTime   @default(now()) @map("created_at")
+  updatedAt     DateTime   @updatedAt @map("updated_at")
+  lastLoginAt   DateTime?  @map("last_login_at")
+
+  profile            UserProfile?
+  ownedVenues        Venue[]             @relation("VenueOwner")
+  bookings           Booking[]
+  payments           Payment[]
+  reviews            Review[]
+  ownerApplications  OwnerApplication[]
+  notifications      Notification[]
+  reviewedApplications OwnerApplication[] @relation("ApplicationReviewer")
+
+  @@map("users")
+}
+
+model UserProfile {
+  id                String   @id @default(uuid())
+  userId            String   @unique @map("user_id")
+  user              User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  dateOfBirth       DateTime? @map("date_of_birth")
+  gender            String?
+  address           String?
+  city              String?
+  idCardNumber      String?  @map("id_card_number")
+  idCardFrontUrl    String?  @map("id_card_front_url")
+  idCardBackUrl     String?  @map("id_card_back_url")
+
+  @@map("user_profiles")
+}
+
+// ============ SPORTS & VENUES ============
+
+model Sport {
+  id         String   @id @default(uuid())
+  name       String
+  slug       String   @unique
+  icon       String?
+  color      String?
+  minPlayers Int      @default(2) @map("min_players")
+  isActive   Boolean  @default(true) @map("is_active")
+
+  venueSports VenueSport[]
+  courts      Court[]
+
+  @@map("sports")
+}
+
+model Venue {
+  id           String      @id @default(uuid())
+  ownerId      String      @map("owner_id")
+  owner        User        @relation("VenueOwner", fields: [ownerId], references: [id])
+  name         String
+  slug         String      @unique
+  description  String?
+  address      String
+  city         String
+  district     String?
+  latitude     Decimal?    @db.Decimal(10, 7)
+  longitude    Decimal?    @db.Decimal(10, 7)
+  ratingAvg    Decimal     @default(0) @map("rating_avg") @db.Decimal(2, 1)
+  reviewCount  Int         @default(0) @map("review_count")
+  status       VenueStatus @default(DRAFT)
+  approvedAt   DateTime?   @map("approved_at")
+  createdAt    DateTime    @default(now()) @map("created_at")
+  updatedAt    DateTime    @updatedAt @map("updated_at")
+
+  images      VenueImage[]
+  venueSports VenueSport[]
+  courts      Court[]
+  bookings    Booking[]
+  reviews     Review[]
+
+  @@index([city, status])
+  @@map("venues")
+}
+
+model VenueImage {
+  id        String  @id @default(uuid())
+  venueId   String  @map("venue_id")
+  venue     Venue   @relation(fields: [venueId], references: [id], onDelete: Cascade)
+  imageUrl  String  @map("image_url")
+  isCover   Boolean @default(false) @map("is_cover")
+  sortOrder Int     @default(0) @map("sort_order")
+
+  @@map("venue_images")
+}
+
+model VenueSport {
+  venueId   String  @map("venue_id")
+  venue     Venue   @relation(fields: [venueId], references: [id], onDelete: Cascade)
+  sportId   String  @map("sport_id")
+  sport     Sport   @relation(fields: [sportId], references: [id])
+  priceFrom Decimal @map("price_from") @db.Decimal(10, 0)
+  isPrimary Boolean @default(false) @map("is_primary")
+
+  @@id([venueId, sportId])
+  @@map("venue_sports")
+}
+
+model Court {
+  id           String      @id @default(uuid())
+  venueId      String      @map("venue_id")
+  venue        Venue       @relation(fields: [venueId], references: [id], onDelete: Cascade)
+  sportId      String      @map("sport_id")
+  sport        Sport       @relation(fields: [sportId], references: [id])
+  name         String
+  indoor       Boolean     @default(true)
+  pricePerHour Decimal     @map("price_per_hour") @db.Decimal(10, 0)
+  status       CourtStatus @default(ACTIVE)
+  createdAt    DateTime    @default(now()) @map("created_at")
+
+  schedules Schedule[]
+  bookings  Booking[]
+
+  @@index([venueId, sportId])
+  @@map("courts")
+}
+
+// ============ SCHEDULES (khung giờ hoạt động, KHÔNG lưu từng slot) ============
+
+model Schedule {
+  id            String   @id @default(uuid())
+  courtId       String   @map("court_id")
+  court         Court    @relation(fields: [courtId], references: [id], onDelete: Cascade)
+  dayOfWeek     Int      @map("day_of_week") // 0 = Sunday .. 6 = Saturday
+  startTime     String   @map("start_time")  // "07:00"
+  endTime       String   @map("end_time")    // "22:00"
+  isActive      Boolean  @default(true) @map("is_active")
+  priceOverride Decimal? @map("price_override") @db.Decimal(10, 0)
+
+  @@map("schedules")
+}
+
+// ============ BOOKINGS ============
+
+model Booking {
+  id           String        @id @default(uuid())
+  userId       String        @map("user_id")
+  user         User          @relation(fields: [userId], references: [id])
+  courtId      String        @map("court_id")
+  court        Court         @relation(fields: [courtId], references: [id])
+  venueId      String        @map("venue_id")
+  venue        Venue         @relation(fields: [venueId], references: [id])
+  startAt      DateTime      @map("start_at")
+  endAt        DateTime      @map("end_at")
+  status       BookingStatus @default(PENDING)
+  subtotal     Decimal       @db.Decimal(10, 0)
+  serviceFee   Decimal       @default(0) @map("service_fee") @db.Decimal(10, 0)
+  totalAmount  Decimal       @map("total_amount") @db.Decimal(10, 0)
+  notes        String?
+  createdAt    DateTime      @default(now()) @map("created_at")
+  cancelledAt  DateTime?     @map("cancelled_at")
+  checkedInAt  DateTime?     @map("checked_in_at")
+
+  payment Payment?
+  review  Review?
+
+  @@index([courtId, startAt, endAt, status])
+  @@map("bookings")
+}
+
+// ============ PAYMENTS ============
+
+model Payment {
+  id                  String        @id @default(uuid())
+  bookingId           String        @unique @map("booking_id")
+  booking             Booking       @relation(fields: [bookingId], references: [id])
+  userId              String        @map("user_id")
+  user                User          @relation(fields: [userId], references: [id])
+  amount              Decimal       @db.Decimal(10, 0)
+  method              PaymentMethod
+  status              PaymentStatus @default(PENDING)
+  gatewayTransactionId String?      @map("gateway_transaction_id")
+  paidAt              DateTime?     @map("paid_at")
+  createdAt           DateTime      @default(now()) @map("created_at")
+
+  @@index([bookingId, status])
+  @@map("payments")
+}
+
+// ============ REVIEWS ============
+
+model Review {
+  id         String   @id @default(uuid())
+  bookingId  String?  @unique @map("booking_id")
+  booking    Booking? @relation(fields: [bookingId], references: [id])
+  userId     String   @map("user_id")
+  user       User     @relation(fields: [userId], references: [id])
+  venueId    String   @map("venue_id")
+  venue      Venue    @relation(fields: [venueId], references: [id])
+  rating     Int
+  comment    String?
+  isVerified Boolean  @default(false) @map("is_verified")
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  @@index([venueId, rating])
+  @@map("reviews")
+}
+
+// ============ OWNER APPLICATIONS ============
+
+model OwnerApplication {
+  id                  String                  @id @default(uuid())
+  userId              String                  @map("user_id")
+  user                User                    @relation(fields: [userId], references: [id])
+  venueName           String                  @map("venue_name")
+  phone               String
+  idCardFrontUrl      String                  @map("id_card_front_url")
+  idCardBackUrl       String                  @map("id_card_back_url")
+  businessLicenseUrl  String?                 @map("business_license_url")
+  status              OwnerApplicationStatus  @default(PENDING)
+  submittedAt         DateTime                @default(now()) @map("submitted_at")
+  reviewedById        String?                 @map("reviewed_by")
+  reviewedBy          User?                   @relation("ApplicationReviewer", fields: [reviewedById], references: [id])
+  reviewedAt          DateTime?               @map("reviewed_at")
+  reason              String?
+
+  @@index([userId, status])
+  @@map("owner_applications")
+}
+
+// ============ NOTIFICATIONS ============
+
+model Notification {
+  id        String   @id @default(uuid())
+  userId    String   @map("user_id")
+  user      User     @relation(fields: [userId], references: [id])
+  title     String
+  message   String
+  type      String
+  isRead    Boolean  @default(false) @map("is_read")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@map("notifications")
+}

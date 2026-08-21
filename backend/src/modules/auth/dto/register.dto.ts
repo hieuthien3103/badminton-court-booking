@@ -1,0 +1,21 @@
+import { IsEmail, IsString, MinLength, IsOptional, IsIn } from 'class-validator';
+
+export class RegisterDto {
+  @IsEmail()
+  email!: string;
+
+  @IsString()
+  @MinLength(6)
+  password!: string;
+
+  @IsString()
+  fullName!: string;
+
+  @IsOptional()
+  @IsString()
+  phone?: string;
+
+  @IsOptional()
+  @IsIn(['CUSTOMER', 'OWNER'])
+  role?: 'CUSTOMER' | 'OWNER';
+}
