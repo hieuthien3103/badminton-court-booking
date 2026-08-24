@@ -13,9 +13,15 @@ export class AuthService {
   ) {}
 
   async register(dto: RegisterDto) {
-    const existing = await this.prisma.user.findUnique({ where: { email: dto.email } });
+    if (dto.role === 'OWNER' && (!dto.venueName || !dto.city || !dto.district || !dto.venueAddress)) {
+      throw new ConflictException('Vui lòng nhập đầy đủ thông tin cơ sở kinh doanh');
+    }
+
+    const existing = await this.prisma.user.findFirst({
+      where: { OR: [{ phone: dto.phone }, ...(dto.email ? [{ email: dto.email }] : [])] },
+    });
     if (existing) {
-      throw new ConflictException('Email đã được sử dụng');
+      throw new ConflictException('Email hoặc số điện thoại đã được sử dụng');
     }
 
     const passwordHash = await bcrypt.hash(dto.password, 10);
@@ -30,11 +36,42 @@ export class AuthService {
       },
     });
 
+    if (dto.role === 'OWNER' && dto.venueName && dto.city && dto.district && dto.venueAddress) {
+      const badminton = await this.prisma.sport.upsert({
+        where: { slug: 'badminton' },
+        update: {},
+        create: { name: 'Cầu lông', slug: 'badminton', icon: 'badminton', minPlayers: 2 },
+      });
+      const slug = `${dto.venueName}-${user.id.slice(0, 8)}`
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-|-$/g, '');
+
+      await this.prisma.venue.create({
+        data: {
+          ownerId: user.id,
+          name: dto.venueName,
+          slug,
+          address: dto.venueAddress,
+          city: dto.city,
+          district: dto.district,
+          defaultDepositPercent: dto.depositPercent ?? 50,
+          courts: dto.courtCount
+            ? { create: Array.from({ length: dto.courtCount }, (_, index) => ({ name: `Sân ${index + 1}`, sportId: badminton.id, pricePerHour: 0 })) }
+            : undefined,
+        },
+      });
+    }
+
     return this.buildAuthResponse(user);
   }
 
   async login(dto: LoginDto) {
-    const user = await this.prisma.user.findUnique({ where: { email: dto.email } });
+    const user = await this.prisma.user.findFirst({
+      where: { OR: [{ email: dto.identifier }, { phone: dto.identifier }] },
+    });
     if (!user) {
       throw new UnauthorizedException('Email hoặc mật khẩu không đúng');
     }
@@ -54,7 +91,7 @@ export class AuthService {
 
   private buildAuthResponse(user: {
     id: string;
-    email: string;
+    email: string | null;
     fullName: string;
     role: string;
   }) {
