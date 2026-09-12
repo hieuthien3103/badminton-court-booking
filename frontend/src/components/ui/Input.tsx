@@ -15,6 +15,8 @@ export function Input({ label, error, id, className = '', ...props }: InputProps
       )}
       <input
         id={id}
+        aria-invalid={Boolean(error)}
+        title={error}
         className={`w-full rounded-lg border bg-white px-4 py-2.5 text-slate-900 shadow-sm placeholder:text-slate-400 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-400 focus-visible:ring-offset-1 ${error ? 'border-red-400' : 'border-slate-300 focus:border-primary-500'} ${className}`}
         {...props}
       />

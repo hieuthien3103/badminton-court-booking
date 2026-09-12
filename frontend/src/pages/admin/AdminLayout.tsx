@@ -12,5 +12,5 @@ const navigation = [
 ]
 
 export function AdminLayout({ children }: { children: ReactNode }) {
-  return <div className="min-h-screen bg-slate-50 text-slate-900 md:flex"><Sidebar items={navigation} /><div className="min-w-0 flex-1"><Topbar userName="Admin System" /><main className="mx-auto max-w-7xl p-4 sm:p-6 lg:p-8">{children}</main></div></div>
+  return <div className="min-h-screen bg-slate-50 text-slate-900 md:flex"><Sidebar items={navigation} /><div className="min-w-0 flex-1"><Topbar /><main className="mx-auto max-w-7xl p-4 sm:p-6 lg:p-8">{children}</main></div></div>
 }

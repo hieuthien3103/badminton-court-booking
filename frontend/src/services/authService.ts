@@ -7,15 +7,21 @@ export interface AuthResponse {
 }
 
 export interface RegisterPayload {
-  email: string
+  email?: string
   password: string
   fullName: string
-  phone?: string
+  phone: string
   role?: 'CUSTOMER' | 'OWNER'
+  venueName?: string
+  city?: string
+  district?: string
+  venueAddress?: string
+  courtCount?: number
+  depositPercent?: 50 | 100
 }
 
 export interface LoginPayload {
-  email: string
+  identifier: string
   password: string
 }
 

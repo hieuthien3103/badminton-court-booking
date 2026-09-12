@@ -44,7 +44,7 @@ export interface Booking {
 
 export interface User {
   id: string
-  email: string
+  email: string | null
   fullName: string
   role: 'CUSTOMER' | 'OWNER' | 'ADMIN'
   avatarUrl?: string

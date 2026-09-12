@@ -17,7 +17,7 @@ const defaultProfile: CustomerProfile = {
 }
 
 function getStoredProfile() {
-  const storedUser = localStorage.getItem('provenue_user')
+  const storedUser = localStorage.getItem('user')
   if (!storedUser) return defaultProfile
   try {
     return { ...defaultProfile, ...JSON.parse(storedUser) }
@@ -37,9 +37,9 @@ export function Profile() {
 
   function saveProfile(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    const storedUser = localStorage.getItem('provenue_user')
-    const user = storedUser ? JSON.parse(storedUser) : { id: 'u1', role: 'CUSTOMER' }
-    localStorage.setItem('provenue_user', JSON.stringify({ ...user, ...profile }))
+    const storedUser = localStorage.getItem('user')
+    const user = storedUser ? JSON.parse(storedUser) : { id: 'unknown', role: 'CUSTOMER' }
+    localStorage.setItem('user', JSON.stringify({ ...user, ...profile }))
     updateMockData((data) => ({ ...data, users: data.users.map((item) => item.id === user.id ? { ...item, ...profile } : item) }))
     setSaved(true)
   }
